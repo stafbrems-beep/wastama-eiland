@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Game Arcade Launcher</title>
     <style>
-        /* Basis reset en schermvullende indeling */
+        /* Basis reset en schermvullende indeling zonder scrollen */
         * { box-sizing: border-box; margin: 0; padding: 0; }
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
@@ -15,13 +15,14 @@
             flex-direction: column;
             align-items: center;
             justify-content: center;
+            height: 100dvh;
             min-height: 100vh;
-            overflow-x: hidden;
-            padding: 30px 15px;
+            overflow: hidden;
+            padding: 16px;
             position: relative;
         }
 
-        /* Geanimeerde sterrenachtergrond */
+        /* Coole geanimeerde arcade-achtergrond */
         body::before {
             content: '';
             position: fixed;
@@ -44,10 +45,10 @@
 
         /* Hoofdtitel met neon-gradiënt en puls-animatie */
         h1 {
-            font-size: 3rem;
-            margin-bottom: 50px;
+            font-size: clamp(1.6rem, 3.5vw, 2.7rem);
+            margin-bottom: clamp(18px, 3vh, 34px);
             text-transform: uppercase;
-            letter-spacing: 4px;
+            letter-spacing: 3px;
             background: linear-gradient(45deg, #00f2fe, #ff416c);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
@@ -62,25 +63,28 @@
             to { transform: scale(1.02); }
         }
 
-        /* Container voor de gamekaarten */
+        /* Container voor de 3 gamekaarten naast elkaar */
         .game-grid {
             display: flex;
-            gap: 30px;
-            flex-wrap: wrap;
+            gap: clamp(14px, 2.2vw, 28px);
+            flex-wrap: nowrap;
             justify-content: center;
-            max-width: 1100px;
-            padding: 10px;
+            align-items: stretch;
+            width: 100%;
+            max-width: 1020px;
             z-index: 1;
         }
 
-        /* Algemene kaartstijl */
+        /* Algemene kaartstijl (compact geschaald zodat alles binnen 100dvh past) */
         .game-card {
             background: rgba(15, 23, 42, 0.6);
             backdrop-filter: blur(15px);
             border: 2px solid rgba(255, 255, 255, 0.1);
-            border-radius: 24px;
-            padding: 40px 25px;
-            width: 300px;
+            border-radius: 22px;
+            padding: clamp(18px, 2.8vh, 28px) clamp(14px, 1.8vw, 24px);
+            flex: 1 1 0;
+            max-width: 300px;
+            min-width: 0;
             text-align: center;
             text-decoration: none;
             color: white;
@@ -94,7 +98,7 @@
             justify-content: space-between;
         }
 
-        /* Glanseffect bij hover */
+        /* Glanzend highlight effect op de kaarten */
         .game-card::after {
             content: '';
             position: absolute;
@@ -112,23 +116,25 @@
         }
 
         .game-card:hover {
-            transform: translateY(-15px);
+            transform: translateY(-10px);
             background: rgba(15, 23, 42, 0.8);
         }
 
-        /* Specifieke kaartkleuren */
+        /* Wastama Eiland Styling (Neon Rood/Oranje) */
         .card-wastama { border-color: rgba(255, 65, 108, 0.3); }
         .card-wastama:hover { 
             border-color: #ff416c; 
             box-shadow: 0 0 30px rgba(255, 65, 108, 0.6), inset 0 0 15px rgba(255, 65, 108, 0.2); 
         }
 
+        /* Space Portal Runner Styling (Neon Blauw) */
         .card-space { border-color: rgba(79, 172, 254, 0.3); }
         .card-space:hover { 
             border-color: #00f2fe; 
             box-shadow: 0 0 30px rgba(0, 242, 254, 0.6), inset 0 0 15px rgba(0, 242, 254, 0.2); 
         }
 
+        /* Noordpool Kerst Runner Styling (Neon Groen/Goud & IJs) */
         .card-kerst { border-color: rgba(16, 185, 129, 0.35); }
         .card-kerst:hover { 
             border-color: #34d399; 
@@ -138,13 +144,13 @@
         /* Schuin NIEUW-lintje rechtsboven */
         .badge-nieuw {
             position: absolute;
-            top: 16px;
-            right: -32px;
+            top: 14px;
+            right: -34px;
             background: linear-gradient(45deg, #ef4444, #f59e0b);
             color: white;
-            font-size: 0.75rem;
+            font-size: 0.7rem;
             font-weight: 900;
-            padding: 4px 35px;
+            padding: 3px 34px;
             transform: rotate(45deg);
             letter-spacing: 1px;
             box-shadow: 0 2px 10px rgba(0,0,0,0.5);
@@ -152,8 +158,9 @@
 
         /* Iconen en titels binnen de kaart */
         .game-icon { 
-            font-size: 65px; 
-            margin-bottom: 20px; 
+            font-size: clamp(54px, 7.2vh, 72px); 
+            line-height: 1.1;
+            margin-bottom: clamp(8px, 1.5vh, 14px); 
             display: block;
             transition: transform 0.3s ease;
         }
@@ -162,22 +169,23 @@
         }
 
         .game-title { 
-            font-size: 1.6rem; 
+            font-size: clamp(1.05rem, 1.8vw, 1.45rem); 
             font-weight: 800; 
-            margin-bottom: 25px; 
+            margin-bottom: clamp(12px, 2vh, 20px); 
             display: block;
-            letter-spacing: 1px;
+            letter-spacing: 0.5px;
+            line-height: 1.25;
         }
 
         /* Knopstijlen */
         .btn {
             display: inline-block;
-            padding: 12px 28px;
+            padding: clamp(9px, 1.4vh, 12px) 16px;
             border-radius: 50px;
             font-weight: 900;
-            font-size: 1rem;
+            font-size: clamp(0.8rem, 1.2vw, 0.95rem);
             text-transform: uppercase;
-            letter-spacing: 1.5px;
+            letter-spacing: 1.2px;
             transition: all 0.3s ease;
             box-shadow: 0 5px 15px rgba(0,0,0,0.3);
             width: 100%;
@@ -188,11 +196,48 @@
         .btn-kerst { background: linear-gradient(45deg, #10b981, #a7f3d0); color: #020617; }
 
         .game-card:hover .btn {
-            transform: scale(1.05);
+            transform: scale(1.04);
             box-shadow: 0 8px 20px rgba(0,0,0,0.4);
         }
 
-        /* Pop-up venster (Modal) voor defecte game */
+        /* Compacte aankondiging en live afteltimer direct onder de 3 kaarten */
+        .coming-soon-box {
+            margin-top: clamp(16px, 2.8vh, 28px);
+            padding: 10px 22px;
+            background: rgba(15, 23, 42, 0.55);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(168, 85, 247, 0.35);
+            border-radius: 14px;
+            text-align: center;
+            z-index: 1;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45), inset 0 0 12px rgba(168, 85, 247, 0.12);
+            max-width: 95%;
+        }
+
+        .coming-soon-title {
+            font-size: 0.85rem;
+            font-weight: 700;
+            letter-spacing: 1.4px;
+            text-transform: uppercase;
+            background: linear-gradient(45deg, #c084fc, #fbbf24);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 4px;
+        }
+
+        .coming-soon-timer {
+            font-size: 0.82rem;
+            color: #cbd5e1;
+            font-variant-numeric: tabular-nums;
+            letter-spacing: 0.4px;
+        }
+
+        .coming-soon-timer span {
+            color: #fbbf24;
+            font-weight: 700;
+        }
+
+        /* 🚨 Defect Pop-up (Modal) Styling */
         .modal-overlay {
             position: fixed;
             inset: 0;
@@ -216,7 +261,7 @@
             background: #1e293b;
             border: 3px solid #ff416c;
             border-radius: 20px;
-            padding: 40px;
+            padding: 36px;
             max-width: 400px;
             width: 90%;
             text-align: center;
@@ -237,9 +282,9 @@
         }
 
         .modal-box p {
-            font-size: 1.1rem;
+            font-size: 1.05rem;
             line-height: 1.6;
-            margin-bottom: 30px;
+            margin-bottom: 26px;
             color: #cbd5e1;
         }
 
@@ -259,7 +304,7 @@
     <!-- Hoofdtitel -->
     <h1>🎮 Welke game wil je spelen?</h1>
 
-    <!-- Overzicht van alle beschikbare games -->
+    <!-- De drie gamekaarten naast elkaar -->
     <div class="game-grid">
         <!-- Kaart 1: Wastama Eiland (opent defect-melding) -->
         <div onclick="showDefectModal()" class="game-card card-wastama">
@@ -271,7 +316,7 @@
         </div>
 
         <!-- Kaart 2: Space Portal Runner -->
-        <a href="https://stafbrems-beep.github.io/space-portal-runner/" target="_blank" class="game-card card-space">
+        <a href="https://stafbrems-beep.github.io/space-portal-runner/" class="game-card card-space">
             <div>
                 <span class="game-icon">🚀</span>
                 <span class="game-title">Space Portal Runner</span>
@@ -280,7 +325,7 @@
         </a>
 
         <!-- Kaart 3: Noordpool Kerst Runner -->
-        <a href="https://stafbrems-beep.github.io/oordpool-kerst-runner-/" target="_blank" class="game-card card-kerst">
+        <a href="https://stafbrems-beep.github.io/oordpool-kerst-runner-/" class="game-card card-kerst">
             <span class="badge-nieuw">NIEUW</span>
             <div>
                 <span class="game-icon">🎅</span>
@@ -290,7 +335,13 @@
         </a>
     </div>
 
-    <!-- Pop-up venster voor Wastama Eiland -->
+    <!-- Compacte aankondiging & live afteltimer direct onder de 3 kaarten -->
+    <div class="coming-soon-box">
+        <div class="coming-soon-title">⚡ Zweinstein Portal Runner</div>
+        <div id="zweinsteinCountdown" class="coming-soon-timer">Laden...</div>
+    </div>
+
+    <!-- 🚨 Pop-up Venster voor Wastama Eiland -->
     <div id="defectModal" class="modal-overlay">
         <div class="modal-box">
             <h2>Oeps! ⚠️</h2>
@@ -300,23 +351,52 @@
     </div>
 
     <script>
-        // Toon het pop-up venster
+        // Toon het defect pop-up venster
         function showDefectModal() {
             document.getElementById('defectModal').classList.add('active');
         }
 
-        // Sluit het pop-up venster
+        // Sluit het defect pop-up venster
         function closeDefectModal() {
             document.getElementById('defectModal').classList.remove('active');
         }
 
-        // Sluit het pop-up venster wanneer er naast het kader wordt geklikt
+        // Sluit het pop-up venster wanneer buiten het kader wordt geklikt
         window.onclick = function(event) {
             const modal = document.getElementById('defectModal');
             if (event.target == modal) {
                 modal.classList.remove('active');
             }
         }
+
+        // Afteltimer tot 7 december 2026 (2026-12-07T00:00:00)
+        const targetDate = new Date('2026-12-07T00:00:00').getTime();
+
+        function updateZweinsteinCountdown() {
+            const now = new Date().getTime();
+            const distance = targetDate - now;
+            const countdownEl = document.getElementById('zweinsteinCountdown');
+
+            if (distance <= 0) {
+                countdownEl.innerHTML = '<span>Nu beschikbaar!</span>';
+                return;
+            }
+
+            const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+            countdownEl.innerHTML =
+                `Nog <span>${days}</span> ${days === 1 ? 'dag' : 'dagen'}, ` +
+                `<span>${hours}</span> ${hours === 1 ? 'uur' : 'uren'}, ` +
+                `<span>${minutes}</span> ${minutes === 1 ? 'minuut' : 'minuten'} en ` +
+                `<span>${seconds}</span> ${seconds === 1 ? 'seconde' : 'seconden'}`;
+        }
+
+        // Direct uitvoeren en elke seconde bijwerken
+        updateZweinsteinCountdown();
+        setInterval(updateZweinsteinCountdown, 1000);
     </script>
 
 </body>
